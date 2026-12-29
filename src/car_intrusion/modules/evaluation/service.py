@@ -25,7 +25,6 @@ from car_intrusion.modules.evaluation.thresholds import (
 )
 from car_intrusion.modules.windows.schemas import Windows
 
-COMBINED = "combined"
 Scores = dict[tuple[str, str, str], np.ndarray]  # (fold, method, recording) -> window scores
 
 
@@ -48,13 +47,17 @@ def score_folds(
 
 
 def evaluate(
-    recordings: list[Recording], windows: dict[str, Windows], scores: Scores
+    recordings: list[Recording],
+    windows: dict[str, Windows],
+    scores: Scores,
+    combinations: dict[str, tuple[str, ...]] | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """One row per fold, method and budget for false alarms, and one per attack recording."""
     normal = [r.name for r in recordings if r.group == NORMAL]
     attacks = [r for r in recordings if r.group != NORMAL]
     single = list(dict.fromkeys(method for _, method, _ in scores))
-    methods = [*single, COMBINED] if len(single) == 2 else single
+    combinations = combinations or {}
+    methods = [*single, *combinations]
     false_alarms, detections = [], []
     for held in normal:
         others = [name for name in normal if name != held]
@@ -65,9 +68,10 @@ def evaluate(
         for budget in sorted({*BUDGETS, *CURVE_BUDGETS}):
             allowed = allowed_alarms(budget, seconds)
             for method in methods:
-                if method == COMBINED:
-                    pair = joint_thresholds(*(calibration[m] for m in single), allowed)
-                    limits = dict(zip(single, pair, strict=True))
+                if method in combinations:
+                    parts = combinations[method]
+                    joint = joint_thresholds(*(calibration[m] for m in parts), allowed=allowed)
+                    limits = dict(zip(parts, joint, strict=True))
                 else:
                     limits = {method: threshold_for(calibration[method], allowed)}
 

@@ -1,4 +1,4 @@
-"""Commands: download, prepare, run, report."""
+"""Commands: download, prepare, run, report, followup."""
 
 import argparse
 import time
@@ -37,7 +37,9 @@ def run() -> None:
     windows = {r.name: load_windows(r) for r in recordings}
     detectors = {"timing": TimingRule, "autoencoder": Autoencoder}
     scores = score_folds(recordings, windows, detectors)
-    false_alarms, detections = evaluate(recordings, windows, scores)
+    false_alarms, detections = evaluate(
+        recordings, windows, scores, {"combined": ("timing", "autoencoder")}
+    )
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     false_alarms.to_csv(RESULTS_DIR / "folds_false_alarms.csv", index=False)
     detections.to_csv(RESULTS_DIR / "folds_detections.csv", index=False, float_format="%.6g")
@@ -54,10 +56,45 @@ def report() -> None:
     write_report_files()
 
 
+def followup() -> None:
+    """Score the two value checks in the same rotations and with the same budgets."""
+    from car_intrusion.modules.dataset.repository import load_messages, load_recordings
+    from car_intrusion.modules.detectors.novelty import NeverSeen
+    from car_intrusion.modules.detectors.relations import Relations
+    from car_intrusion.modules.detectors.timing import TimingRule
+    from car_intrusion.modules.evaluation.service import evaluate, score_folds
+    from car_intrusion.modules.reporting.followup import write_followup
+    from car_intrusion.modules.windows.repository import load_windows
+    from car_intrusion.modules.windows.values import build_values, load_values, save_values
+
+    started = time.time()
+    recordings = load_recordings()
+    for recording in recordings:
+        save_values(build_values(recording.name, load_messages(recording)))
+    print(f"values prepared in {time.time() - started:.0f}s", flush=True)
+    windows = {r.name: load_windows(r) for r in recordings}
+    values = {r.name: load_values(r) for r in recordings}
+    scores = score_folds(recordings, windows, {"timing": TimingRule})
+    checks = {"never_seen": NeverSeen, "relations": Relations}
+    scores |= score_folds(recordings, values, checks)
+    combinations = {
+        "value_checks": ("never_seen", "relations"),
+        "timing_and_values": ("timing", "never_seen", "relations"),
+    }
+    write_followup(*evaluate(recordings, windows, scores, combinations))
+    print(f"finished in {time.time() - started:.0f}s")
+
+
 def main() -> None:
     from car_intrusion.modules.dataset.repository import download
 
-    commands = {"download": download, "prepare": prepare, "run": run, "report": report}
+    commands = {
+        "download": download,
+        "prepare": prepare,
+        "run": run,
+        "report": report,
+        "followup": followup,
+    }
     parser = argparse.ArgumentParser(prog="car_intrusion", description=__doc__)
     parser.add_argument("command", choices=commands)
     commands[parser.parse_args().command]()

@@ -40,9 +40,9 @@ def test_joint_thresholds_share_one_budget():
     generator = np.random.default_rng(0)
     first, second = generator.random(1000), generator.random(1000)
     for allowed in (0, 1, 5, 20):
-        a, b = joint_thresholds(first, second, allowed)
+        a, b = joint_thresholds(first, second, allowed=allowed)
         assert ((first > a) | (second > b)).sum() <= allowed
-    a, b = joint_thresholds(first, first, 20)  # full overlap costs nothing extra
+    a, b = joint_thresholds(first, first, allowed=20)  # full overlap costs nothing extra
     assert (first > a).sum() == 20
 
 

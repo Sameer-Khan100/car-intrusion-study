@@ -35,3 +35,10 @@ EPOCHS = 60
 BATCH_SIZE = 256
 LEARNING_RATE = 1e-3
 Z_CLIP = 10.0
+
+# Follow-up: value checks. Fixed before any attack recording was scored with them.
+FOLLOWUP_DIR = RESULTS_DIR / "followup"
+VALUES_DIR = RAW_DIR / "values"
+RIDGE = 0.1
+BYTE_STD_FLOOR = 0.01  # of the full byte range
+RESIDUAL_FLOOR = 0.1  # in standard deviations of the byte

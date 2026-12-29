@@ -15,16 +15,17 @@ def threshold_for(scores: np.ndarray, allowed: int) -> float:
     return float(np.sort(scores)[::-1][allowed])
 
 
-def joint_thresholds(first: np.ndarray, second: np.ndarray, allowed: int) -> tuple[float, float]:
-    """Thresholds for "either one fires" that share one budget.
+def joint_thresholds(*scores: np.ndarray, allowed: int) -> tuple[float, ...]:
+    """Thresholds for "any one fires" that share one budget.
 
-    Both detectors get the same number of alarms on the normal scores, and that number is
+    All detectors get the same number of alarms on the normal scores, and that number is
     raised for as long as windows flagged by at least one of them stay within the budget.
     """
-    best = threshold_for(first, 0), threshold_for(second, 0)
+    best = tuple(threshold_for(s, 0) for s in scores)
     for each in range(1, allowed + 1):
-        pair = threshold_for(first, each), threshold_for(second, each)
-        if ((first > pair[0]) | (second > pair[1])).sum() > allowed:
+        limits = tuple(threshold_for(s, each) for s in scores)
+        flagged = np.any([s > t for s, t in zip(scores, limits, strict=True)], axis=0)
+        if flagged.sum() > allowed:
             break
-        best = pair
+        best = limits
     return best
