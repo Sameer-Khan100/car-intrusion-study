@@ -11,10 +11,22 @@ class Relations:
 
     With P the inverse of the regularised covariance, the prediction error of the block of
     bytes i is inv(P[i, i]) @ P[i] @ x, so one inverse serves every ID. The score is the
-    largest error of any byte, relative to the 99th percentile of its error in training.
+    largest error of any byte, relative to the largest error that byte reaches on normal
+    recordings left out of the fit. Bytes that differ from drive to drive get a high limit.
     """
 
     def fit(self, normal: list[Values]) -> None:
+        limits = []
+        for held in normal:
+            self._fit_weights([v for v in normal if v is not held])
+            known = np.full((1 << 12, 8), RESIDUAL_FLOOR)
+            known[self.ids] = self._raw_errors(held).max(axis=0).reshape(-1, 8)
+            limits.append(known)
+        self._fit_weights(normal)
+        limit = np.maximum(np.max(limits, axis=0), RESIDUAL_FLOOR)
+        self.limit = limit[self.ids].reshape(-1)
+
+    def _fit_weights(self, normal: list[Values]) -> None:
         self.ids = np.unique(np.concatenate([v.ids for v in normal]))
         raw = [self._align(v) for v in normal]
         self.usual = np.nan_to_num(np.nanmedian(np.concatenate(raw), axis=0))
@@ -28,13 +40,14 @@ class Relations:
         for start in range(0, len(precision), 8):
             block = slice(start, start + 8)
             self.weights[block] = np.linalg.solve(precision[block, block], precision[block])
-        errors = np.abs(inputs @ self.weights.T)
-        self.limit = np.maximum(np.percentile(errors, 99, axis=0), RESIDUAL_FLOOR)
 
     def errors(self, values: Values) -> np.ndarray:
         """Per window, ID and byte."""
+        return (self._raw_errors(values) / self.limit).reshape(len(values), -1, 8)
+
+    def _raw_errors(self, values: Values) -> np.ndarray:
         inputs = self._scale(self._fill(self._align(values)))
-        return (np.abs(inputs @ self.weights.T) / self.limit).reshape(len(values), -1, 8)
+        return np.abs(inputs @ self.weights.T)
 
     def score(self, values: Values) -> np.ndarray:
         return self.errors(values).max(axis=(1, 2))

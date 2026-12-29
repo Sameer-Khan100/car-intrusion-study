@@ -34,14 +34,20 @@ def test_means_and_counts():
 
 def test_never_seen_counts_messages_with_new_values():
     check = NeverSeen()
-    check.fit([drive()])
+    check.fit([drive(), drive()])
     assert check.score(drive()).max() == 0
     assert (check.score(drive(seconds=20, forge=255)) == 10).all()
 
 
+def test_bytes_that_are_new_on_every_drive_are_trusted_less():
+    check = NeverSeen()
+    check.fit([drive(forge=210), drive(forge=220)])
+    assert check.score(drive(seconds=20, forge=230)).max() < 1
+
+
 def test_relations_flag_a_plausible_value_that_disagrees():
     check = Relations()
-    check.fit([drive()])
+    check.fit([drive(), drive(seed=2)])
     honest = check.score(drive(seconds=50, seed=1))
     forged = check.score(drive(seconds=50, seed=1, forge=100))
     assert honest.max() < 2
