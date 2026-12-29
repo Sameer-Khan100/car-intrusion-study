@@ -1,0 +1,10 @@
+method,budget,false_alarms_per_hour,low,high,recordings_without,recordings,highest_rate,highest_recording
+timing,1,0.0000,0.0000,0.0000,12,12,0.0000,
+autoencoder,1,1.6793,0.0000,2.8772,10,12,3.8257,ambient_highway_street_driving_long
+combined,1,1.6793,0.0000,2.8433,10,12,3.8257,ambient_highway_street_driving_long
+timing,5,5.0378,1.2518,10.6241,7,12,20.0557,ambient_dyno_drive_extended_short
+autoencoder,5,7.7246,0.6511,13.8780,8,12,18.1722,ambient_highway_street_driving_long
+combined,5,7.3887,1.6931,12.0047,7,12,23.6842,ambient_dyno_drive_benign_anomaly
+timing,20,21.1587,8.2081,28.1645,6,12,47.3684,ambient_dyno_drive_benign_anomaly
+autoencoder,20,37.2796,3.5417,66.8608,7,12,89.9044,ambient_highway_street_driving_long
+combined,20,38.6230,9.9636,57.2916,6,12,70.7758,ambient_highway_street_driving_long

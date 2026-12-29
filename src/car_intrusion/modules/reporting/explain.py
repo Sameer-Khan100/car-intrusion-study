@@ -11,7 +11,7 @@ from car_intrusion.modules.dataset.schemas import NORMAL, Recording
 from car_intrusion.modules.detectors.autoencoder import Autoencoder
 from car_intrusion.modules.detectors.timing import TimingRule
 from car_intrusion.modules.evaluation.metrics import attack_mask
-from car_intrusion.modules.windows.schemas import COUNT, Windows
+from car_intrusion.modules.windows.schemas import COUNT, GAP_MEAN, GAP_STD, Windows
 from car_intrusion.modules.windows.service import align_ids
 
 
@@ -41,6 +41,7 @@ def explain_attacks(recordings: list[Recording], windows: dict[str, Windows]) ->
             row["timing_top_id"] = _hex(timing.ids[column])
             row["messages_in_window"] = counts[window]
             row["usual_messages"] = timing.usual.middle[column]
+        row |= _autoencoder_parts(autoencoder, item, mask)
         if recording.injection_id is not None:
             place = np.searchsorted(autoencoder.ids, recording.injection_id)
             row["autoencoder_error_on_injected_id"] = np.median(
@@ -48,6 +49,23 @@ def explain_attacks(recordings: list[Recording], windows: dict[str, Windows]) ->
             )
         rows.append(row)
     return pd.DataFrame(rows)
+
+
+def _autoencoder_parts(autoencoder: Autoencoder, item: Windows, mask: np.ndarray) -> dict:
+    """Which features make up the error behind the highest score under attack."""
+    errors = autoencoder.errors(item)[mask]
+    window, column = np.unravel_index(errors.argmax(), errors.shape)
+    if column == len(autoencoder.ids):
+        return {"autoencoder_top_id": "unknown IDs"}
+    parts = autoencoder.squared_errors(item)[mask][window, column]
+    total = parts.sum()
+    gaps = parts[[GAP_MEAN, GAP_STD]].sum()
+    return {
+        "autoencoder_top_id": _hex(autoencoder.ids[column]),
+        "share_counts": parts[COUNT] / total,
+        "share_gaps": gaps / total,
+        "share_bytes": (total - parts[COUNT] - gaps) / total,
+    }
 
 
 def _hex(can_id: int | None) -> str:

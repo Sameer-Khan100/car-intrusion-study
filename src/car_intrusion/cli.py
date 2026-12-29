@@ -29,12 +29,14 @@ def run() -> None:
     from car_intrusion.modules.detectors.timing import TimingRule
     from car_intrusion.modules.evaluation.service import evaluate, score_folds
     from car_intrusion.modules.reporting.explain import explain_attacks, normal_score_levels
+    from car_intrusion.modules.reporting.pairs import check_pairs
     from car_intrusion.modules.windows.repository import load_windows
 
     started = time.time()
     write_environment(pick_device())
     recordings = load_recordings()
     windows = {r.name: load_windows(r) for r in recordings}
+    print(f"{check_pairs(recordings)} pairs agree with the metadata")
     detectors = {"timing": TimingRule, "autoencoder": Autoencoder}
     scores = score_folds(recordings, windows, detectors)
     false_alarms, detections = evaluate(
@@ -63,7 +65,7 @@ def followup() -> None:
     from car_intrusion.modules.detectors.relations import Relations
     from car_intrusion.modules.detectors.timing import TimingRule
     from car_intrusion.modules.evaluation.service import evaluate, score_folds
-    from car_intrusion.modules.reporting.followup import write_followup
+    from car_intrusion.modules.reporting.followup import relation_levels, write_followup
     from car_intrusion.modules.windows.repository import load_windows
     from car_intrusion.modules.windows.values import build_values, load_values, save_values
 
@@ -82,6 +84,7 @@ def followup() -> None:
         "timing_and_values": ("timing", "never_seen", "relations"),
     }
     write_followup(*evaluate(recordings, windows, scores, combinations))
+    relation_levels(recordings, windows, values, scores)
     print(f"finished in {time.time() - started:.0f}s")
 
 

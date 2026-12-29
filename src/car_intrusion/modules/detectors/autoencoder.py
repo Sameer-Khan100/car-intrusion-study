@@ -84,13 +84,16 @@ class Autoencoder:
 
     def errors(self, windows: Windows) -> np.ndarray:
         """Mean squared error per window and ID, with one extra column for unknown IDs."""
-        aligned, unknown = align_ids(windows, self.ids)
-        inputs = self._scale(aligned)
+        _, unknown = align_ids(windows, self.ids)
+        extra = np.minimum(unknown, Z_CLIP) ** 2
+        return np.column_stack([self.squared_errors(windows).mean(axis=2), extra])
+
+    def squared_errors(self, windows: Windows) -> np.ndarray:
+        """Per window, known ID and feature."""
+        inputs = self._scale(align_ids(windows, self.ids)[0])
         with torch.no_grad():
             squared = (self.model(inputs) - inputs) ** 2
-        per_id = squared.reshape(len(windows), len(self.ids), FEATURES_PER_ID).mean(dim=2)
-        extra = np.minimum(unknown, Z_CLIP) ** 2
-        return np.column_stack([per_id.cpu().numpy(), extra])
+        return squared.reshape(len(windows), len(self.ids), FEATURES_PER_ID).cpu().numpy()
 
     def score(self, windows: Windows) -> np.ndarray:
         return self.errors(windows).max(axis=1)

@@ -24,11 +24,13 @@ Share of attack recordings caught, averaged over 12 train/test rotations. "Measu
 
 - **Counting messages is enough for injected attacks.** The attacker's messages come on top of the real ones, so the ID arrives about twice as often. When the timing rule fires, the first alarm comes about 0.6 seconds after the attack starts (median).
 - **Masquerade attacks slip past everything.** Here the real messages are removed, so the rate looks normal. The timing rule caught 1 of 13, and only through a side effect on another ID.
+- **Hiding the timing defeats the timing rule.** At a budget of 5 per hour it caught all 13 fabrication attacks, but only 1 of their 13 masquerade versions at the same threshold.
 - **The autoencoder did not help.** It was worse than the simple rule, it overshot its false-alarm budget, and combining the two was no better than the rule alone.
+- **Checking the values did not help either.** Two extra checks, added after these results, caught no masquerade attack within the budget.
 
 ![Attacks caught by type and method](figures/heatmap.png)
 
-The timing rule was corrected once, after a first run had already been scored on the attacks. See [what changed](REPORT.md#one-correction-after-the-first-run). The full write-up is in [REPORT.md](REPORT.md).
+The timing rule was corrected once, after a first run had already been scored on the attacks. See [what I learned](REPORT.md#4-what-i-learned). The full write-up is in [REPORT.md](REPORT.md).
 
 ## Data
 
@@ -64,22 +66,22 @@ src/car_intrusion/
     windows/              time windows, features per ID, scaling
     detectors/            timing rule, autoencoder
     evaluation/           splits, thresholds, detection metrics, the 12 rotations
-    reporting/            tables, figures, which ID caused each alarm
-results/                  tables, env.txt, and first_run/ from before the correction
+    reporting/            tables, intervals, pairs, figures, which ID stands out
+results/                  tables, env.txt, first_run/ from before the correction, followup/
 figures/                  charts
 tests/
 ```
 
 ## Run it
 
-Python 3.11. The download is 557 MB and the unpacked logs take about 1.3 GB. Training and evaluation take about one minute on an Apple M2 Pro.
+Python 3.11. The download is 557 MB and the unpacked logs take about 1.3 GB. After the download, everything takes about three minutes on an Apple M2 Pro.
 
 ```bash
 pip install -r requirements.txt
 ./run_all.sh
 ```
 
-Single steps: `PYTHONPATH=src python -m car_intrusion download | prepare | run | report`
+Single steps: `PYTHONPATH=src python -m car_intrusion download | prepare | run | report | followup`
 
 Tests: `pip install pytest && pytest`
 
@@ -90,4 +92,4 @@ Exact versions are in [results/env.txt](results/env.txt).
 - One car only.
 - The masquerade attacks are simulated by deleting messages from the fabrication recordings.
 - With about 3 hours of normal driving, the budget of 1 per hour is a rough estimate. Zero false alarms in 3 hours is still compatible with a true rate of about 1 per hour.
-- There are only 1 to 4 recordings per attack type, and one fixed random seed.
+- There are only 1 to 4 recordings per attack type, so the 95% intervals are wide (see the report), and one fixed random seed.

@@ -8,3 +8,4 @@ python -m car_intrusion download
 python -m car_intrusion prepare
 python -m car_intrusion run
 python -m car_intrusion report
+python -m car_intrusion followup
