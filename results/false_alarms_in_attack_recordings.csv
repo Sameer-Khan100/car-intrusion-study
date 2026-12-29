@@ -1,0 +1,10 @@
+method,budget,clean_alarms,clean_windows,false_alarms_per_hour
+timing,1,0,4320,0.0000
+autoencoder,1,0,4320,0.0000
+combined,1,0,4320,0.0000
+timing,5,0,4320,0.0000
+autoencoder,5,0,4320,0.0000
+combined,5,0,4320,0.0000
+timing,20,0,4320,0.0000
+autoencoder,20,0,4320,0.0000
+combined,20,0,4320,0.0000
