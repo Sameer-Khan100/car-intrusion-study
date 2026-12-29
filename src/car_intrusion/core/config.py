@@ -22,8 +22,11 @@ WINDOW_SECONDS = 1.0
 BUDGETS = (1, 5, 20)
 CURVE_BUDGETS = (1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 60)
 
+# Percentiles of normal driving that mark the edges of the usual range of a feature.
+USUAL_RANGE = (1, 99)
+
 # Timing rule: smallest spread, in messages per window, that an ID is assumed to have.
-COUNT_STD_FLOOR = 1.0
+COUNT_FLOOR = 1.0
 
 # Autoencoder. Fixed before any attack recording was scored, and not searched over.
 HIDDEN_SIZE = 256

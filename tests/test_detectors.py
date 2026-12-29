@@ -37,6 +37,16 @@ def test_timing_rule_flags_too_often_too_rarely_and_unknown_ids():
     assert rule.score(stranger)[0] == 50
 
 
+def test_silent_periods_do_not_hide_a_doubled_rate():
+    quiet = normal()
+    quiet.features[:20, :, COUNT] = 0
+    rule = TimingRule()
+    rule.fit([quiet])
+    doubled = changed(lambda features: features.__setitem__((slice(None), 0, COUNT), 200))
+    assert rule.score(quiet).max() < 5
+    assert rule.score(doubled).min() > 50
+
+
 def test_timing_rule_is_blind_to_the_data_bytes():
     rule = TimingRule()
     rule.fit([normal()])

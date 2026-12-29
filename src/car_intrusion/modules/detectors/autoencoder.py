@@ -13,6 +13,7 @@ from car_intrusion.core.config import (
     SEED,
     Z_CLIP,
 )
+from car_intrusion.modules.windows.scaling import UsualRange
 from car_intrusion.modules.windows.schemas import (
     CHANGE_RATE,
     CHANGE_SIZE,
@@ -54,8 +55,7 @@ class Autoencoder:
         torch.manual_seed(SEED)
         self.ids = np.unique(np.concatenate([w.ids for w in normal]))
         features = np.concatenate([align_ids(w, self.ids)[0] for w in normal])
-        self.mean = features.mean(axis=0)
-        self.std = np.maximum(features.std(axis=0), _FLOOR)
+        self.usual = UsualRange(features, _FLOOR)
         inputs = self._scale(features)
 
         width = inputs.shape[1]
@@ -96,5 +96,5 @@ class Autoencoder:
         return self.errors(windows).max(axis=1)
 
     def _scale(self, features: np.ndarray) -> torch.Tensor:
-        scaled = np.clip((features - self.mean) / self.std, -Z_CLIP, Z_CLIP)
+        scaled = np.clip(self.usual.scale(features), -Z_CLIP, Z_CLIP)
         return torch.from_numpy(scaled.reshape(len(scaled), -1)).to(self.device)

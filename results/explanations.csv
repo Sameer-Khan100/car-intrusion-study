@@ -1,0 +1,34 @@
+recording,group,injected_id,timing_top_score,timing_top_id,autoencoder_top_error,messages_in_window,usual_messages,autoencoder_error_on_injected_id
+accelerator_attack_drive_1,accelerator,,3.0000,0x280,6.8300,8.0000,5.0000,
+accelerator_attack_drive_2,accelerator,,182.0000,0x033,12.6429,282.0000,100.0000,
+accelerator_attack_reverse_1,accelerator,,10.0000,0x21D,10.2887,11.0000,1.0000,
+accelerator_attack_reverse_2,accelerator,,2.0000,0x207,10.1783,12.0000,10.0000,
+correlated_signal_attack_1,injected,0x6E0,100.0000,0x6E0,33.8463,200.0000,100.0000,32.8171
+correlated_signal_attack_1_masquerade,masquerade,0x6E0,3.0000,0x280,2.4981,8.0000,5.0000,0.0677
+correlated_signal_attack_2,injected,0x6E0,100.0000,0x6E0,33.2719,200.0000,100.0000,32.2561
+correlated_signal_attack_2_masquerade,masquerade,0x6E0,2.0000,0x5FD,4.9718,5.0000,1.0000,0.2693
+correlated_signal_attack_3,injected,0x6E0,100.0000,0x6E0,33.6493,200.0000,100.0000,32.7581
+correlated_signal_attack_3_masquerade,masquerade,0x6E0,2.0000,0x280,0.7653,7.0000,5.0000,0.1823
+fuzzing_attack_1,injected,,169.0000,unknown IDs,100.0000,,,
+fuzzing_attack_2,injected,,167.0000,unknown IDs,100.0000,,,
+fuzzing_attack_3,injected,,32.0000,unknown IDs,100.0000,,,
+max_engine_coolant_temp_attack,injected,0x4E7,11.0000,0x4E7,16.9589,21.0000,10.0000,16.3283
+max_engine_coolant_temp_attack_masquerade,masquerade,0x4E7,1.0000,0x00E,2.8958,101.0000,100.0000,0.0510
+max_speedometer_attack_1,injected,0x0D0,100.0000,0x0D0,15.7975,200.0000,100.0000,15.7179
+max_speedometer_attack_1_masquerade,masquerade,0x0D0,20.0000,0x280,8.1190,25.0000,5.0000,0.0105
+max_speedometer_attack_2,injected,0x0D0,100.0000,0x0D0,15.7880,200.0000,100.0000,15.7346
+max_speedometer_attack_2_masquerade,masquerade,0x0D0,1.0000,0x0D0,0.8584,101.0000,100.0000,0.0098
+max_speedometer_attack_3,injected,0x0D0,100.0000,0x0D0,15.9077,200.0000,100.0000,15.7396
+max_speedometer_attack_3_masquerade,masquerade,0x0D0,1.0000,0x0D0,1.7863,101.0000,100.0000,0.0084
+reverse_light_off_attack_1,injected,0x0D0,100.0000,0x0D0,10.9941,200.0000,100.0000,10.9575
+reverse_light_off_attack_1_masquerade,masquerade,0x0D0,1.0000,0x0D0,0.1338,101.0000,100.0000,0.0050
+reverse_light_off_attack_2,injected,0x0D0,100.0000,0x0D0,11.1098,200.0000,100.0000,10.9846
+reverse_light_off_attack_2_masquerade,masquerade,0x0D0,1.0000,0x0D0,3.8642,101.0000,100.0000,0.0031
+reverse_light_off_attack_3,injected,0x0D0,101.0000,0x0D0,11.0106,201.0000,100.0000,10.9792
+reverse_light_off_attack_3_masquerade,masquerade,0x0D0,1.0000,0x230,0.7509,51.0000,50.0000,0.0042
+reverse_light_on_attack_1,injected,0x0D0,100.0000,0x0D0,11.0010,200.0000,100.0000,10.9743
+reverse_light_on_attack_1_masquerade,masquerade,0x0D0,2.5000,0x5AF,0.4576,6.0000,1.0000,0.0036
+reverse_light_on_attack_2,injected,0x0D0,100.0000,0x0D0,11.0545,200.0000,100.0000,10.9634
+reverse_light_on_attack_2_masquerade,masquerade,0x0D0,1.0000,0x0D0,5.1975,101.0000,100.0000,0.0113
+reverse_light_on_attack_3,injected,0x0D0,100.0000,0x0D0,11.0334,200.0000,100.0000,10.9980
+reverse_light_on_attack_3_masquerade,masquerade,0x0D0,1.0000,0x5FD,1.0812,3.0000,1.0000,0.0088

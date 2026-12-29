@@ -53,8 +53,11 @@ def plot_tradeoff(summary: pd.DataFrame) -> None:
             linestyle=":",
             label="Random alarms",
         )
-        axes.set_xscale("log")
-        axes.set_xticks([1, 2, 5, 10, 20, 50, 100], ["1", "2", "5", "10", "20", "50", "100"])
+        axes.set_xscale("symlog", linthresh=1)
+        axes.set_xticks(
+            [0, 1, 2, 5, 10, 20, 50, 100], ["0", "1", "2", "5", "10", "20", "50", "100"]
+        )
+        axes.set_xlim(-0.1, 130)
         axes.minorticks_off()
         axes.set_ylim(-3, 103)
         count = int(rows["recordings"].iloc[0])
